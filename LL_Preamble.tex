@@ -318,6 +318,47 @@
 % close to the margin for the full column.
 \newcommand{\whenflush}[1]{\LLdateglue #1}
 
+% Talks per year, for the plot at the head of Selected Scientific Presentations.
+% While \LLcounttalkstrue is in force, every \when also tallies its year, so the
+% plot counts exactly the talks this edition prints -- the internal edition's
+% extra entries included, commented-out ones not.  The section is typeset after
+% the plot that summarises it, so the tally goes into the .aux file at the end
+% of the run and the plot draws it on the next; build.sh's second pdflatex pass
+% is that run.  Every \when in the counted stretch must hold a bare year.
+\newif\ifLLcounttalks
+\newcount\LLtalkfirst \LLtalkfirst=9999
+\newcount\LLtalklast  \LLtalklast=0
+\newcommand{\LLtallytalk}[1]{%
+  \ifcsname LLtalks@#1\endcsname\else
+    \expandafter\gdef\csname LLtalks@#1\endcsname{0}%
+  \fi
+  \expandafter\xdef\csname LLtalks@#1\endcsname
+    {\the\numexpr\csname LLtalks@#1\endcsname+1\relax}%
+  \ifnum#1<\LLtalkfirst \global\LLtalkfirst=#1\relax\fi
+  \ifnum#1>\LLtalklast  \global\LLtalklast=#1\relax\fi
+}
+\let\LLwhenuntallied\when
+\renewcommand{\when}[1]{\ifLLcounttalks\LLtallytalk{#1}\fi\LLwhenuntallied{#1}}
+
+% One (year,count) pair for every year from the first talk to the last, zero
+% for a year without one, so a quiet year shows as a gap rather than vanishing.
+\makeatletter
+\AtEndDocument{%
+  \ifnum\LLtalklast>0
+    \def\LLtalkcoords{}%
+    \count@=\LLtalkfirst
+    \loop
+      \edef\LLtalkcoords{\LLtalkcoords(\the\count@,%
+        \ifcsname LLtalks@\the\count@\endcsname
+          \csname LLtalks@\the\count@\endcsname\else 0\fi)}%
+    \ifnum\count@<\LLtalklast
+      \advance\count@ 1
+    \repeat
+    \immediate\write\@auxout{\gdef\string\LLtalkdata{\LLtalkcoords}}%
+  \fi
+}
+\makeatother
+
 % \rightnote{<text>} -- a right-aligned italic annotation (an award, a current
 % position) hung underneath an entry.  The trailing pad makes it end where a
 % four-digit year in the date column ends, rather than at the margin itself.
