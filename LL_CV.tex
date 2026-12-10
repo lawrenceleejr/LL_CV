@@ -517,7 +517,8 @@
 
   % Talks per year across both lists below; the tally is kept by \when (see
   % LL_Preamble.tex).  Bars, not a line: these are per-year counts, which a line
-  % would read as a trend, hence talks/yr on the axis.  Organizing work at the
+  % would read as a trend, hence talks/yr on the axis; `selected' because the
+  % lists, and so the counts, are a selection.  Organizing work at the
   % end of the section is not counted.  The first pdflatex pass has no tally
   % yet and leaves the plot's space empty.
   \par\smallskip
@@ -533,7 +534,7 @@
             xtick distance=5, ytick distance=5,
             tick label style={font=\small, /pgf/number format/assume math mode},
             x tick label style={/pgf/number format/1000 sep={}},
-            ylabel={talks/yr}, ylabel style={font=\small},
+            ylabel={selected talks/yr}, ylabel style={font=\small},
             enlarge x limits=0.04, enlarge y limits={upper, value=0.08},
           ]
           \edef\LLaddtalks{\noexpand\addplot[fill=gray!70, draw=none]
